@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { COUPLE } from '../data/invite'
+import { holdScroll } from '../hooks/useSmoothScroll'
 import { addToCalendar } from '../utils/calendar'
 import { asset, buzz, clamp, prefersReducedMotion } from '../utils/helpers'
 import { OCCASION_EVENT as EVENT } from '../utils/occasion'
@@ -26,6 +27,9 @@ for (let k = 2; k >= 0; k--) {
   PAGES.push([d.getFullYear(), d.getMonth()])
 }
 const N = PAGES.length
+
+/* time the circle takes to draw (.ring path in invite.css: 1.3s) plus a short pause */
+const RING_MS = 1600
 
 const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
 
@@ -68,11 +72,14 @@ export default function Calendar({ sectionRef }) {
     const still = prefersReducedMotion()
     let isLanded = false
     let raf = 0
+    let release = null // set once the page has been held for the circle
 
     function calTick() {
       const r = dsec.getBoundingClientRect()
-      const span = r.height - window.innerHeight
-      const p = still ? 1 : clamp(-r.top / Math.max(1, span))
+      /* how far the page scrolls while the calendar stays on screen: progress 1 = it starts to leave */
+      const stage = dsec.firstElementChild.offsetHeight
+      const pin = Math.max(1, r.height - stage - parseFloat(getComputedStyle(dsec).paddingBottom))
+      const p = still ? 1 : clamp(-r.top / pin)
       const flips = N - 1
       const f = clamp(p / 0.8) * flips
       pageRefs.current.forEach((pg, i) => {
@@ -89,6 +96,8 @@ export default function Calendar({ sectionRef }) {
         isLanded = L
         setLanded(L)
         if (L) buzz(20)
+        /* first time only: the next section waits until the circle around the date is complete */
+        if (L && !release && !still) release = holdScroll(window.scrollY + r.top + pin * 0.92, RING_MS)
       }
     }
 
@@ -104,6 +113,7 @@ export default function Calendar({ sectionRef }) {
     calTick()
     return () => {
       cancelAnimationFrame(raf)
+      if (release) release()
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', calTick)
     }
@@ -164,7 +174,6 @@ export default function Calendar({ sectionRef }) {
         <div className="dinfo">
           <p className="dinfo__d">
             <b>{EVENT.dateLong || COUPLE.dateLong}</b>
-            {EVENT.dateNote || COUPLE.dateNote}
           </p>
           <button className="btn btn--gold" id="calAdd" type="button" onClick={() => addToCalendar(EVENT)}>
             Add to my calendar

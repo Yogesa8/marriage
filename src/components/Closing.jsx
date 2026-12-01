@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react'
-import { OCCASION, OCCASION_EVENT as EVENT } from '../utils/occasion'
+import { DAY_END, DAY_START } from '../utils/day'
+import { OCCASION } from '../utils/occasion'
 import { NAMES } from '../utils/variant'
 import Reveal from './Reveal'
 
-const T_EVENT = new Date(EVENT.start + (EVENT.utcOffset || '')).getTime()
-const T_END = new Date(EVENT.end + (EVENT.utcOffset || '')).getTime()
 const pad = (n) => String(n).padStart(2, '0')
 
 function timeLeft() {
-  const s = Math.max(0, Math.floor((T_EVENT - Date.now()) / 1000))
+  /* counts down to the start of the day; rounded up so zero is shown exactly at midnight */
+  const s = Math.max(0, Math.ceil((DAY_START - Date.now()) / 1000))
   return {
     done: s === 0,
-    over: Date.now() > T_END,
+    over: Date.now() >= DAY_END,
     d: Math.floor(s / 86400),
     h: Math.floor((s % 86400) / 3600),
     m: Math.floor((s % 3600) / 60),

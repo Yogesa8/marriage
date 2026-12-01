@@ -91,7 +91,8 @@ export default function Venue() {
                   aria-hidden={!active}
                   inert={!active}
                 >
-                  <h3 className="where__occasion">{venue.occasion}</h3>
+                  {/* "A & B" always breaks after the "&", so side-by-side headings and photos stay level */}
+                  <h3 className="where__occasion">{venue.occasion.replace(' & ', ' &\n')}</h3>
                   <figure className="where__figure">
                     <div className="where__figure-in">
                       <img

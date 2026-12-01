@@ -31,6 +31,11 @@
   margin-bottom: 12px;
 }
 
+/* long function names wrap when shown alone (?cel= / ?wh=) */
+.cel.is-single .cel__name {
+  white-space: normal;
+}
+
 .cel.is-single .cel__tl {
   width: min(300px, 100%);
   margin: 0 auto;
@@ -58,7 +63,7 @@
   transform: none;
 }
 
-/* multi-function layout (/ and /?v=groom): flows naturally without vertical clipping */
+/* multi-function layout (/?v=family and /?v=groom): flows naturally without vertical clipping */
 .cel.is-multi {
   height: auto;
   padding: 0;
@@ -187,7 +192,7 @@
 }
 
 .cel__stage {
-  background: #f4e9e1 url(/assets/media/emboss.jpg?v=20261126) center/640px;
+  background: #f4e9e1 url(/assets/media/emboss.jpg) center/640px;
   position: sticky;
   top: 0;
   z-index: 2;
@@ -521,18 +526,31 @@
   padding: 0
 }
 
+/* one venue (?wh= / ?cel=): the photo shrinks with the screen height, and the section grows if it must,
+   so the heading and "Get directions" never slide under the lace of the neighbouring sections */
 .where.is-single {
-  height: 100vh;
-  height: 100svh;
+  height: auto;
 }
 
-.where.is-single .where__stage {
+.where.is-single:not(.is-still) .where__stage {
   position: relative;
+  height: auto;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(80px + env(safe-area-inset-top)) 0 84px;
 }
 
 .where.is-single .where__row {
-  grid-template-columns: minmax(0, 315px);
+  /* 480px = lace, headings, name and button; the rest of the screen is for the 3:4 photo */
+  --photo: clamp(200px, calc((100vh - 480px) * .75), 315px);
+  --photo: clamp(200px, calc((100svh - 480px) * .75), 315px);
+  grid-template-columns: minmax(0, calc(var(--photo) + 12px));
   justify-content: center;
+}
+
+/* the venue name follows the photo width so it stays on one line */
+.where.is-single .where__name {
+  font-size: clamp(16px, calc(var(--photo) * .075), 24px);
 }
 
 .where__stage {
@@ -560,6 +578,8 @@
 }
 
 .where__place {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   opacity: 0;
   transition: opacity .9s ease, transform 1.1s var(--ease)
@@ -581,7 +601,8 @@
 .where__occasion {
   margin: 0 0 4px;
   font: 400 clamp(30px, 5vw, 42px)/1 var(--script);
-  color: var(--gold2)
+  color: var(--gold2);
+  white-space: pre-line
 }
 
 .where__figure {
@@ -631,10 +652,17 @@
   color: rgba(247, 238, 230, .82);
 }
 
+/* "Get directions" sits at the bottom of its column, so side-by-side buttons stay level
+   even when one address takes more lines */
+.where__place > :nth-last-child(2) {
+  margin-bottom: 8px;
+}
+
 .where__route {
-  width: 100%;
+  width: min(315px, calc(100% - 12px));
+  align-self: center;
   min-height: 42px;
-  margin-top: 8px;
+  margin-top: auto;
   padding: 0 12px;
   gap: 8px;
   font-size: clamp(9px, 1.3vw, 12px);
@@ -695,9 +723,12 @@
     font-size: 12.5px
   }
 
+  .where__place > :nth-last-child(2) {
+    margin-bottom: 5px
+  }
+
   .where__route {
-    min-height: 36px;
-    margin-top: 5px
+    min-height: 36px
   }
 }
 

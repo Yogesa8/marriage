@@ -25,17 +25,16 @@ function fold(line) {
   return result
 }
 
-/* '2027-02-03T16:00:00' + '+05:30' → '20270203T103000Z' (UTC, so every phone shows the right local time) */
-function utcStamp(local, offset) {
-  const d = new Date(String(local || '') + (offset || ''))
-  if (isNaN(d)) return ''
-  return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')
+/* '2027-02-02T16:00:00' → ['20270202', '20270203']: an all-day event (date only, no time) ends on the next day */
+function allDay(start) {
+  const day = new Date(String(start || '').slice(0, 10) + 'T00:00:00Z')
+  if (isNaN(day)) return null
+  return [0, 1].map((n) => new Date(day.getTime() + n * 86400000).toISOString().slice(0, 10).replace(/-/g, ''))
 }
 
 export function downloadInviteCalendar(event) {
-  const start = utcStamp(event.start, event.utcOffset)
-  const end = utcStamp(event.end, event.utcOffset)
-  if (!start || !end) return
+  const days = allDay(event.start)
+  if (!days) return
   const inviteUrl = window.location.href.split(/[?#]/)[0]
   const lines = [
     'BEGIN:VCALENDAR',
@@ -45,8 +44,8 @@ export function downloadInviteCalendar(event) {
     'BEGIN:VEVENT',
     'UID:' + escapeText(inviteUrl),
     'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z'),
-    'DTSTART:' + start,
-    'DTEND:' + end,
+    'DTSTART;VALUE=DATE:' + days[0],
+    'DTEND;VALUE=DATE:' + days[1],
     'SUMMARY:' + escapeText(event.title),
     'LOCATION:' + escapeText(event.map || event.place),
     'DESCRIPTION:' + escapeText(inviteUrl),
@@ -72,10 +71,12 @@ export function addToCalendar(event) {
     downloadInviteCalendar(event)
     return
   }
+  const days = allDay(event.start)
+  if (!days) return
   const gUrl =
     'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' +
     encodeURIComponent(event.title) +
-    '&dates=' + utcStamp(event.start, event.utcOffset) + '/' + utcStamp(event.end, event.utcOffset) +
+    '&dates=' + days.join('/') +
     '&location=' + encodeURIComponent(event.map || event.place) +
     '&details=' + encodeURIComponent('Our wedding invitation: ' + window.location.href.split(/[?#]/)[0])
   window.open(gUrl, '_blank', 'noopener')

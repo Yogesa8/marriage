@@ -1,8 +1,9 @@
 /* Small shared helpers (same behaviour as the original inline script) */
 
-/** Resolve and version a file from /public so deployed browsers fetch the latest asset. */
-export const ASSET_VERSION = '20261126'
-export const asset = (path) => `${import.meta.env.BASE_URL}${path}?v=${ASSET_VERSION}`
+/* global __ASSET_VERSIONS__ */
+
+/** URL of a file in /public. Its ?v= is made from the file's content (vite.config.js), so a replaced file is fetched again. */
+export const asset = (path) => `${import.meta.env.BASE_URL}${path}?v=${__ASSET_VERSIONS__[path] || '1'}`
 
 export const clamp = (v) => Math.max(0, Math.min(1, v))
 

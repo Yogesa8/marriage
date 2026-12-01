@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
-import { asset, hasIO, prefersReducedMotion } from '../utils/helpers'
+import { asset, prefersReducedMotion } from '../utils/helpers'
 import { NAMES, VARIANT_CFG } from '../utils/variant'
 
-/* 2 · Letter: a bordeaux lace envelope, the letter rises out of its pocket on scroll */
+/* 2 · Letter: a bordeaux lace envelope, the letter rises out of its pocket on scroll
+   and slides back in when the guest scrolls up again */
 export default function Letter({ guest }) {
   const envRef = useRef(null)
   const noteRef = useRef(null)
@@ -13,7 +14,6 @@ export default function Letter({ guest }) {
     let risen = false
     let disposed = false
     let raf = 0
-    let io = null
 
     /* leave room above for the risen letter; the bottom of the letter always stays in the pocket behind the front flaps */
     function envLayout() {
@@ -27,11 +27,12 @@ export default function Letter({ guest }) {
       if (!risen) note.style.setProperty('--cut', Math.max(0, top + nh - eh + 16) + 'px')
     }
 
-    /* while the letter moves, its bottom edge is clipped at the envelope edge */
-    function rise() {
-      if (risen) return
-      risen = true
+    /* while the letter moves (out or back in), its bottom edge is clipped at the envelope edge */
+    function move(out) {
+      if (risen === out) return
+      risen = out
       envLayout()
+      cancelAnimationFrame(raf)
       const t0 = performance.now()
       const loop = (n) => {
         if (disposed) return
@@ -43,29 +44,32 @@ export default function Letter({ guest }) {
       loop(t0)
     }
 
+    /* out once 60% of the envelope is on screen; back in when it drops below half while leaving
+       through the bottom (scrolling up). Scrolling further down leaves the letter out. */
+    function check() {
+      const r = env.getBoundingClientRect()
+      const vh = window.innerHeight
+      const seen = (Math.min(r.bottom, vh) - Math.max(r.top, 0)) / r.height
+      if (seen >= 0.6) move(true)
+      else if (seen < 0.5 && r.bottom > vh) move(false)
+    }
+
+    const still = prefersReducedMotion()
     envLayout()
     window.addEventListener('resize', envLayout)
     if (document.fonts) document.fonts.ready.then(envLayout)
 
-    if (prefersReducedMotion() || !hasIO()) rise()
+    if (still) move(true)
     else {
-      io = new IntersectionObserver(
-        (es) => {
-          if (es[0].isIntersecting) {
-            rise()
-            io.disconnect()
-          }
-        },
-        { threshold: 0.6 },
-      )
-      io.observe(env)
+      window.addEventListener('scroll', check, { passive: true })
+      check()
     }
 
     return () => {
       disposed = true
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', envLayout)
-      if (io) io.disconnect()
+      window.removeEventListener('scroll', check)
     }
   }, [])
 

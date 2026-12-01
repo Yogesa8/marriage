@@ -14,6 +14,7 @@ import Venue from "./components/Venue";
 import Wishes from "./components/Wishes";
 import PerspectiveTunnel from "./components/PerspectiveTunnel";
 import Closing from "./components/Closing";
+import Poppers from "./components/Poppers";
 
 if (typeof window !== "undefined" && "scrollRestoration" in history) {
   /* a reload mid-page must start from the intro, not from the old scroll position */
@@ -62,6 +63,7 @@ export default function App() {
         onOpen={onSplashOpen}
       />
       <Music src={EVENT.music ? asset(EVENT.music) : ""} apiRef={musicApi} />
+      <Poppers ready={named} />
 
       <Intro
         apiRef={introApi}

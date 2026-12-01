@@ -8,32 +8,30 @@ import {
   OCCASIONS,
   VENUES,
 } from '../data/invite'
-import { VARIANT } from './variant'
+import { NAMES, OCCASION, VARIANT } from './variant'
 
-function readOccasionParam(name) {
-  if (typeof window === 'undefined') return ''
-  return (new URLSearchParams(window.location.search).get(name) || '').trim().toLowerCase()
-}
+export { OCCASION }
 
-const wh = readOccasionParam('wh')
-const cel = readOccasionParam('cel')
+const IS_GROOM_SIDE = VARIANT === 'groom' || VARIANT === 'family'
 
-export const OCCASION =
-  Object.hasOwn(OCCASIONS, wh) ? wh :
-  Object.hasOwn(OCCASIONS, cel) ? cel :
-  null
-
-const IS_GROOM_SIDE = VARIANT === 'groom' || (VARIANT === 'family' && !OCCASION)
-const IS_BRIDE_CONTACT = VARIANT === 'bride' || (OCCASION === 'wedding' && VARIANT !== 'groom')
-const ACTIVE_PHONE = IS_BRIDE_CONTACT ? EVENT.bridePhone : EVENT.phone
+/* the root/common link and bride side show the bride's number; groom side shows his family's numbers */
+const ACTIVE_PHONE =
+  VARIANT === 'bride' || VARIANT === 'wedding' ? EVENT.bridePhone :
+  IS_GROOM_SIDE ? EVENT.phone :
+  EVENT.bridePhone
 
 const BASE_EVENT = OCCASION
   ? { ...EVENT, ...OCCASIONS[OCCASION], phone: ACTIVE_PHONE }
   : { ...EVENT, phone: ACTIVE_PHONE }
 
-export const OCCASION_EVENT = IS_GROOM_SIDE
+const SIDE_EVENT = IS_GROOM_SIDE
   ? { ...BASE_EVENT, ...(GROOM_EVENT_OVERRIDES[OCCASION || 'default'] || {}), phone: ACTIVE_PHONE }
   : BASE_EVENT
+
+export const OCCASION_EVENT = {
+  ...SIDE_EVENT,
+  title: `${NAMES.first} & ${NAMES.second} · ${SIDE_EVENT.title}`,
+}
 
 const ACTIVE_CELEBRATIONS = IS_GROOM_SIDE ? GROOM_CELEBRATIONS : CELEBRATIONS
 const ACTIVE_VENUES = IS_GROOM_SIDE ? GROOM_VENUES : VENUES
@@ -42,7 +40,8 @@ export const FILTERED_CELEBRATIONS = OCCASION
   ? ACTIVE_CELEBRATIONS.filter((item) => (item.occasionKey || item.name).toLowerCase() === OCCASION)
   : ACTIVE_CELEBRATIONS
 
-export const CELEBRATION_NOTE = IS_GROOM_SIDE && !OCCASION ? GROOM_CELEBRATION_NOTE : null
+export const CELEBRATION_NOTE =
+  IS_GROOM_SIDE && OCCASION !== 'engagement' ? GROOM_CELEBRATION_NOTE : null
 
 export const FILTERED_VENUES = OCCASION
   ? ACTIVE_VENUES.filter((item) => (item.occasionKey || item.occasion).toLowerCase() === OCCASION)

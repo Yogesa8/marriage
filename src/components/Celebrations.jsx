@@ -5,9 +5,10 @@ import Reveal from './Reveal'
 
 /*
  * 4 · Celebrations:
- *   - 1 or 2 days (bride / single occasion): pins while scrolling and draws each thread by scroll progress
- *   - 3+ days (/ and /?v=groom): flows naturally in chronological order (2x2 on wide screens, 1-col on mobile)
- *     and reveals each day as it enters the viewport, plus the Baraat departure note below
+ *   - 1 or 2 days (common link / bride / single occasion): pins while scrolling and draws each thread by scroll progress
+ *   - 3+ days (/?v=family and /?v=groom): flows naturally in chronological order (2x2 on wide screens, 1-col on mobile)
+ *     and reveals each day as it enters the viewport (hides it again on the way back up),
+ *     plus the Baraat departure note below
  */
 
 const IS_MULTI = CELEBRATIONS.length > 2
@@ -47,37 +48,33 @@ export default function Celebrations() {
         return
       }
 
-      const io = new IntersectionObserver(
-        (entries) => {
-          const hit = []
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return
-            const idx = Number(entry.target.dataset.celIdx)
-            if (!Number.isNaN(idx)) hit.push(idx)
-            io.unobserve(entry.target)
-          })
-          if (!hit.length) return
-          hit.forEach((idx) => {
-            const col = colRefs.current[idx]
-            if (col) col.style.setProperty('--pl', '1')
-          })
-          setView((prev) => {
-            const shown = [...prev.shown]
-            const lit = [...prev.lit]
-            hit.forEach((idx) => {
-              shown[idx] = true
-              lit[idx] = CELEBRATIONS[idx].items.length
-            })
-            return { shown, lit }
-          })
-        },
-        { threshold: 0.18, rootMargin: '0px 0px -6% 0px' },
-      )
+      /* a day appears as it comes up from the bottom, and goes again when scrolled back down there;
+         the gap between the two lines stops it flickering */
+      const on = CELEBRATIONS.map(() => false)
+      const check = () => {
+        const vh = window.innerHeight
+        let changed = false
+        colRefs.current.forEach((col, i) => {
+          if (!col) return
+          const { top } = col.getBoundingClientRect()
+          const next = top < vh * 0.82 ? true : top > vh * 0.9 ? false : on[i]
+          if (next === on[i]) return
+          on[i] = next
+          changed = true
+          col.style.setProperty('--pl', next ? '1' : '0')
+        })
+        if (changed) {
+          setView({ shown: [...on], lit: CELEBRATIONS.map((c, i) => (on[i] ? c.items.length : 0)) })
+        }
+      }
 
-      colRefs.current.forEach((el) => {
-        if (el) io.observe(el)
-      })
-      return () => io.disconnect()
+      window.addEventListener('scroll', check, { passive: true })
+      window.addEventListener('resize', check)
+      check()
+      return () => {
+        window.removeEventListener('scroll', check)
+        window.removeEventListener('resize', check)
+      }
     }
 
     const sec = secRef.current
@@ -178,26 +175,28 @@ export default function Celebrations() {
                     {c.date}
                   </p>
                 </header>
-                <div className="cel__tl">
-                  <span className="cel__line" aria-hidden="true">
-                    <i />
-                  </span>
-                  <ol>
-                    {c.items.map((it, k) => (
-                      <li
-                        key={it.time + it.title}
-                        className={k < view.lit[i] ? 'is-lit' : undefined}
-                        style={IS_MULTI ? { '--d': `${180 + k * 140}ms` } : undefined}
-                      >
-                        <div className="cel__tx">
-                          <b>{it.title}</b>
-                          {it.time && <time>{it.time}</time>}
-                          <span>{it.text}</span>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
+                {c.items.length > 0 && (
+                  <div className="cel__tl">
+                    <span className="cel__line" aria-hidden="true">
+                      <i />
+                    </span>
+                    <ol>
+                      {c.items.map((it, k) => (
+                        <li
+                          key={it.time + it.title}
+                          className={k < view.lit[i] ? 'is-lit' : undefined}
+                          style={IS_MULTI ? { '--d': `${180 + k * 140}ms` } : undefined}
+                        >
+                          <div className="cel__tx">
+                            <b>{it.title}</b>
+                            {it.time && <time>{it.time}</time>}
+                            {it.text && <span>{it.text}</span>}
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
               </article>
             ))}
           </div>

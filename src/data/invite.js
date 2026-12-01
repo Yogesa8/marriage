@@ -3,12 +3,13 @@
 export const INVITE_NAMED_OPENING = false
 
 export const EVENT = {
-  /* the wedding day: drives the flip calendar, the countdown and "Add to my calendar" */
+  /* the wedding day: drives the flip calendar, the countdown and "Add to my calendar" (only the date is used) */
   start: '2027-02-02T16:00:00',
   end: '2027-02-02T22:00:00',
-  /* times above are Indian time: guests abroad get the right countdown and calendar time */
+  /* the date above is in Indian time: guests abroad get the right countdown */
   utcOffset: '+05:30',
-  title: 'Aditi & Harsh · 2 February 2027 ',
+  /* the couple's names are added in front automatically (utils/occasion.js) */
+  title: '2 February 2027',
   phone: '+91 7906838061 / +91 8004369347',
   bridePhone: '+91 95746 99359',
   /* shown under the names on the intro and used as the calendar location */
@@ -30,7 +31,6 @@ export const COUPLE = {
   monogram: 'A & H',
   dateDots: '02 02 2027',
   dateLong: 'Tuesday, 2 February 2027',
-  dateNote: 'welcome at 7 PM, dinner around 9 PM',
   dateShort: '2 February 2027',
   timeShort: '7 PM',
   venue: 'Shipra Lawn, Gorakhpur',
@@ -39,19 +39,37 @@ export const COUPLE = {
 
 /*
  * Link variants: the same page, picked with ?v= in the URL (combine with ?g= for the guest name)
- *   ?v=bride   → bride's side: her name first, text from her family
+ *   ?v=bride   → bride's side: engagement + wedding, her name first, text from her family,
+ *                her number, no photos
  *   ?v=groom   → groom's side: his name first, text from his family
- *   ?v=family  → no "moments" photo section (the one with the couple's photos)
- *   (no ?v= or an unknown value) → same as family (FALLBACK in utils/variant.js)
+ *   ?v=family  → all family functions (the printed card), no "moments" photo section
+ *   ?wh=wed&cel=wed (no ?v=)       → bride side's wedding link: wedding only, her name first,
+ *                                      her number, no photos
+ *   (no ?v= or an unknown value) → common: engagement + wedding, everyone's numbers, photos
+ *                                  (FALLBACK in utils/variant.js)
+ *   &mom=y     → add to any link: shows the "moments" photo section (for example ?v=bride&mom=y)
  * lead: whose name comes first (null = the order of COUPLE.first / COUPLE.second)
  * photos: show the scroll-based photo section
  * introFor: line above the names, shown when the link has no ?g= name
  * letter: the text on the letter
  */
 export const VARIANTS = {
+  common: {
+    lead: null,
+    photos: true,
+    introFor: 'With the blessings of our families',
+    letter: 'Two families, one celebration. We would love to have you with us as we begin our forever.',
+  },
+  /* picked automatically for the ?wh=wed / ?cel=wed link */
+  wedding: {
+    lead: 'bride',
+    photos: false,
+    introFor: 'With the blessings of our families',
+    letter: 'Two families, one celebration. We would love to have you with us as we begin our forever.',
+  },
   bride: {
     lead: 'bride',
-    photos: true,
+    photos: false,
     introFor: 'With the blessings of our family',
     letter: `With the blessings of our family, we would love to have you with us as ${COUPLE.bride} and ${COUPLE.groom} begin their forever.`,
   },
@@ -69,7 +87,7 @@ export const VARIANTS = {
   },
 }
 
-/* 4 · Celebrations: bride-side default (engagement on the left, wedding on the right) */
+/* 4 · Celebrations: common link and ?v=bride (engagement on the left, wedding on the right) */
 export const CELEBRATIONS = [
   {
     occasionKey: 'engagement',
@@ -90,20 +108,15 @@ export const CELEBRATIONS = [
   },
 ]
 
-/* Extended wedding functions shown on / (family) and /?v=groom */
+/* Family invitation card, shown on /?v=family and /?v=groom: keep these the same as the printed card
+   (the home address and the wedding venue come from the Baraat note at the bottom of the card) */
 export const GROOM_CELEBRATIONS = [
   {
     occasionKey: 'engagement',
-    name: 'Engagement & Tilak',
+    name: 'Engagement & Shubh Tilak',
     weekday: 'Friday',
     date: '29 · 01 · 2027',
-    items: [
-      {
-        title: 'Ring Ceremony & Shubh Tilak',
-        time: '4 PM onwards',
-        text: 'Hotel Bobina, Nepal Road, Jatashankar, Gorakhpur',
-      },
-    ],
+    items: [{ title: 'Hotel Bobina', time: '', text: 'Nepal Road, Jatashankar, Gorakhpur' }],
   },
   {
     occasionKey: 'haldi',
@@ -112,47 +125,25 @@ export const GROOM_CELEBRATIONS = [
     date: '31 · 01 · 2027',
     items: [
       {
-        title: 'Haldi Ceremony',
-        time: 'At our residence',
+        title: 'At our residence',
+        time: '',
         text: 'Humayunpur North, near Gangesh Hotel & Saraswati Vidya Mandir School, Gorakhpur',
       },
     ],
   },
   {
     occasionKey: 'wedding',
-    name: 'Wedding & Preetibhoj',
+    name: 'Shubh Vivah & Preetibhoj',
     weekday: 'Tuesday',
     date: '02 · 02 · 2027',
-    items: [
-      {
-        title: 'Baraat Departure',
-        time: '6 PM',
-        text: 'Departs from our residence (Humayunpur North) by private conveyance for Shipra Lawn',
-      },
-      {
-        title: 'Welcome',
-        time: '7 PM',
-        text: 'Warm hugs and blessings at Shipra Lawn, Nepal Road, Gorakhpur',
-      },
-      {
-        title: 'Preetibhoj (Dinner)',
-        time: 'Around 9 PM',
-        text: 'Good food, music and dancing',
-      },
-    ],
+    items: [{ title: 'Shipra Lawn', time: '', text: 'Nepal Road, Gorakhpur' }],
   },
   {
     occasionKey: 'vidai',
     name: 'Milan & Vidai',
     weekday: 'Wednesday',
     date: '03 · 02 · 2027',
-    items: [
-      {
-        title: 'Blessings & Farewell',
-        time: '',
-        text: 'A warm send-off and new beginnings',
-      },
-    ],
+    items: [],
   },
 ]
 
@@ -165,41 +156,34 @@ export const OCCASIONS = {
   engagement: {
     start: '2027-01-29T16:00:00',
     end: '2027-01-29T22:00:00',
-    title: 'Aditi & Harsh · Engagement · 29 January 2027',
+    title: 'Engagement · 29 January 2027',
     place: 'Hotel Bobina, Gorakhpur',
     map: 'Hotel Bobina, Nepal Road, Jatashankar, Gorakhpur',
     dateDots: '29 01 2027',
     dateLong: 'Friday, 29 January 2027',
-    dateNote: 'ring ceremony at 4 PM onwards',
     dateShort: '29 January 2027',
     timeShort: '4 PM',
   },
   wedding: {
     start: '2027-02-02T16:00:00',
     end: '2027-02-02T22:00:00',
-    title: 'Aditi & Harsh · Wedding · 2 February 2027',
+    title: 'Wedding · 2 February 2027',
     place: 'Shipra Lawn, Gorakhpur',
     map: 'Shipra Lawn, Nepal Road, Gorakhpur',
     dateDots: '02 02 2027',
     dateLong: 'Tuesday, 2 February 2027',
-    dateNote: 'welcome at 7 PM, dinner around 9 PM',
     dateShort: '2 February 2027',
     timeShort: '7 PM',
   },
 }
 
 export const GROOM_EVENT_OVERRIDES = {
-  default: {
-    dateNote: 'Baraat at 6 PM, welcome at 7 PM, dinner around 9 PM',
-  },
   engagement: {
-    title: 'Aditi & Harsh · Engagement & Tilak · 29 January 2027',
+    title: 'Engagement & Tilak · 29 January 2027',
     place: 'Hotel Bobina, Nepal Road, Jatashankar, Gorakhpur',
-    dateNote: 'ring ceremony & Shubh Tilak from 4 PM onwards',
   },
   wedding: {
     place: 'Shipra Lawn, Nepal Road, Gorakhpur',
-    dateNote: 'Baraat at 6 PM, welcome at 7 PM, dinner around 9 PM',
   },
 }
 
