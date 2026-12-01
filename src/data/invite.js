@@ -45,7 +45,7 @@ export const COUPLE = {
  *   ?v=family  → all family functions (the printed card), no "moments" photo section
  *   ?wh=wed&cel=wed (no ?v=)       → bride side's wedding link: wedding only, her name first,
  *                                      her number, no photos
- *   (no ?v= or an unknown value) → common: engagement + wedding, everyone's numbers, photos
+ *   (no ?v= or an unknown value) → common: engagement + wedding, bride's number, photos
  *                                  (FALLBACK in utils/variant.js)
  *   &mom=y     → add to any link: shows the "moments" photo section (for example ?v=bride&mom=y)
  * lead: whose name comes first (null = the order of COUPLE.first / COUPLE.second)
@@ -80,7 +80,7 @@ export const VARIANTS = {
     letter: `With the blessings of our family, we would love to have you with us as ${COUPLE.groom} and ${COUPLE.bride} begin their forever.`,
   },
   family: {
-    lead: null,
+    lead: 'groom',
     photos: false,
     introFor: 'With the blessings of our families',
     letter: 'Two families, one celebration. We would love to have you with us as we begin our forever.',
@@ -108,7 +108,7 @@ export const CELEBRATIONS = [
   },
 ]
 
-/* Family invitation card, shown on /?v=family and /?v=groom: keep these the same as the printed card
+/* Family invitation functions shown on /?v=family and /?v=groom.
    (the home address and the wedding venue come from the Baraat note at the bottom of the card) */
 export const GROOM_CELEBRATIONS = [
   {
@@ -137,13 +137,6 @@ export const GROOM_CELEBRATIONS = [
     weekday: 'Tuesday',
     date: '02 · 02 · 2027',
     items: [{ title: 'Shipra Lawn', time: '', text: 'Nepal Road, Gorakhpur' }],
-  },
-  {
-    occasionKey: 'vidai',
-    name: 'Milan & Vidai',
-    weekday: 'Wednesday',
-    date: '03 · 02 · 2027',
-    items: [],
   },
 ]
 

@@ -21,6 +21,11 @@ if (typeof window !== "undefined" && "scrollRestoration" in history) {
   history.scrollRestoration = "manual";
 }
 
+if (typeof document !== "undefined") {
+  /* Set this before the first render so the fallback title never lingers. */
+  document.title = OCCASION_EVENT.title;
+}
+
 export default function App() {
   /* personal invitation: ?g=Sharma%20Family shows that name; without ?g= the general text is shown */
   const [guest] = useState(getGuestName);

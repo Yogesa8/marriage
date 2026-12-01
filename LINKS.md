@@ -1,6 +1,6 @@
 # Harsh & Aditi: Wedding Invitation ke saare Links
 
-Ye details 26 November 2026 ke code ke hisaab se hain. Live website par naye changes `dist` folder upload karne ke baad dikhte hain.
+Ye details 1 December 2026 ke code ke hisaab se hain. Live website par naye changes `dist` folder upload karne ke baad dikhte hain.
 
 **Mobile numbers**
 
@@ -14,7 +14,7 @@ Ye details 26 November 2026 ke code ke hisaab se hain. Live website par naye cha
 | # | Kiske liye | Link |
 |---|---|---|
 | 1 | Common (sabke liye) | https://wedding.arcanumspace.com/ |
-| 2 | Family, saare functions | https://wedding.arcanumspace.com/?v=family |
+| 2 | Family functions | https://wedding.arcanumspace.com/?v=family |
 | 3 | Bride side, sirf Wedding | https://wedding.arcanumspace.com/?wh=wed&cel=wed |
 | 4 | Bride side, Wedding + Engagement | https://wedding.arcanumspace.com/?v=bride |
 | 5 | Groom side | https://wedding.arcanumspace.com/?v=groom |
@@ -23,11 +23,11 @@ Ye details 26 November 2026 ke code ke hisaab se hain. Live website par naye cha
 
 | # | Functions | Naam | Mobile numbers | Photos | Hero text |
 |---|---|---|---|---|---|
-| 1 | Engagement, Wedding | Harsh & Aditi | Groom + Bride (teeno) | Haan | With the blessings of our families |
-| 2 | Chaar family functions | Harsh & Aditi | Groom (2) | Nahi | With the blessings of our families |
+| 1 | Engagement, Wedding | Aditi & Harsh | Bride (1) | Haan | With the blessings of our families |
+| 2 | Teen family functions | Harsh & Aditi | Groom (2) | Nahi | With the blessings of our families |
 | 3 | Sirf Wedding | Aditi & Harsh | Bride (1) | Nahi | With the blessings of our families |
 | 4 | Engagement, Wedding | Aditi & Harsh | Bride (1) | Nahi | With the blessings of our family |
-| 5 | Chaar family functions | Harsh & Aditi | Groom (2) | Haan | With the blessings of our family |
+| 5 | Teen family functions | Harsh & Aditi | Groom (2) | Haan | With the blessings of our family |
 
 Numbers har link par do jagah aate hain: "A few wishes" ke **Contact** box me aur page ke sabse neeche.
 
@@ -49,7 +49,6 @@ Numbers har link par do jagah aate hain: "A few wishes" ke **Contact** box me au
 | Engagement & Shubh Tilak | Friday, 29 Jan 2027 | Hotel Bobina, Nepal Road, Jatashankar, Gorakhpur |
 | Shubh Haldi | Sunday, 31 Jan 2027 | At our residence: Humayunpur North, near Gangesh Hotel & Saraswati Vidya Mandir School, Gorakhpur |
 | Shubh Vivah & Preetibhoj | Tuesday, 2 Feb 2027 | Shipra Lawn, Nepal Road, Gorakhpur |
-| Milan & Vidai | Wednesday, 3 Feb 2027 | (sirf date) |
 
 Neeche **Baraat Departure** note: baraat 6:00 PM par niwas (Humayunpur North) se Shipra Lawn ke liye niklegi.
 
@@ -82,7 +81,7 @@ Jis link me photos nahi hain, uske aakhir me `&mom=y` jodne se "Our story in mom
 | https://wedding.arcanumspace.com/?v=bride&cel=wed | Bride, sirf Wedding | Bride | Nahi |
 
 - Engagement wale links par countdown aur poppers **29 Jan** ke hisaab se chalte hain.
-- Haldi aur Vidai ka alag single link nahi hai.
+- Haldi ka alag single link nahi hai. Milan & Vidai family aur groom links se hata diya gaya hai.
 - Purana link `?wh=wedding&cel=wedding` bhi chalta hai aur link 3 jaisa hi hai.
 
 ---

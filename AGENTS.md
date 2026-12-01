@@ -1,6 +1,6 @@
 # AGENTS.md: project memory for the Harsh & Aditi wedding invitation
 
-Read this before changing anything. Facts were checked against the code on 26 November 2026.
+Read this before changing anything. Facts were checked against the code on 1 December 2026.
 If you change behaviour or the owner makes a new decision, update this file in the same task.
 If this file and the code disagree, the code is what runs: check which one is right, then fix the other.
 
@@ -36,11 +36,11 @@ Any change must keep this table true.
 
 | URL query | Functions | Names order | Phones | Photos section | Line above names |
 |---|---|---|---|---|---|
-| none (common) | Engagement, Wedding | Harsh & Aditi | groom's 2 + bride's 1 | yes | With the blessings of our families |
-| `?v=family` | 4 family cards + Baraat note | Harsh & Aditi | groom's 2 | no | With the blessings of our families |
+| none (common) | Engagement, Wedding | Aditi & Harsh | bride's 1 | yes | With the blessings of our families |
+| `?v=family` | 3 family cards + Baraat note | Harsh & Aditi | groom's 2 | no | With the blessings of our families |
 | `?wh=wed&cel=wed` | Wedding only | Aditi & Harsh | bride's 1 | no | With the blessings of our families |
 | `?v=bride` | Engagement, Wedding | Aditi & Harsh | bride's 1 | no | With the blessings of our family |
-| `?v=groom` | 4 family cards + Baraat note | Harsh & Aditi | groom's 2 | yes | With the blessings of our family |
+| `?v=groom` | 3 family cards + Baraat note | Harsh & Aditi | groom's 2 | yes | With the blessings of our family |
 
 Phone numbers are `EVENT.phone` (groom, two numbers) and `EVENT.bridePhone` in `src/data/invite.js`.
 
@@ -49,7 +49,7 @@ Phone numbers are `EVENT.phone` (groom, two numbers) and `EVENT.bridePhone` in `
 | Parameter | Effect |
 |---|---|
 | `v` | Only `bride`, `groom`, `family` are accepted. Anything else is ignored. The keys `common` and `wedding` in `VARIANTS` are picked automatically and must not be reachable through `v`. |
-| `wh`, `cel` | Show one function: `wed` (or `wedding`) or `engagement`. `wh` wins if both are valid. Without a valid `v`, `wed` selects the bride's wedding page. `?cel=engagement` alone is the common page filtered to the engagement. `haldi` and `vidai` cannot be selected. |
+| `wh`, `cel` | Show one function: `wed` (or `wedding`) or `engagement`. `wh` wins if both are valid. Without a valid `v`, `wed` selects the bride's wedding page. `?cel=engagement` alone is the common page filtered to the engagement. `haldi` cannot be selected; Vidai is no longer included. |
 | `mom=y` | Adds the photos ("moments") section to any link, for example `?v=bride&mom=y`. |
 | `g` | Guest name: `?g=Sharma%20Family` shows "Dear Sharma Family". Replaces the line above the names. |
 | `debug=1` | On-screen video diagnostics, for testing on phones. |
@@ -66,19 +66,20 @@ To add a new `v` value, add it to `VARIANTS` and to the accepted list in `varian
 | Cards for family and groom pages | `GROOM_CELEBRATIONS`, `GROOM_CELEBRATION_NOTE`, `GROOM_VENUES` |
 | Couple photos in the moments section | `src/components/PerspectiveTunnel.jsx` (`DEFAULT_IMAGES`, `img1`–`img7.jpeg`) |
 | Media files | `public/assets/media/` |
-| Browser tab title, WhatsApp preview tags | `index.html` (preview picture: `og.png`) |
+| Browser tab title | `src/App.jsx` (uses `OCCASION_EVENT.title`); fallback in `index.html` |
+| WhatsApp preview tags | `index.html` (preview picture: `og.png`) |
 | Caching and server rules | `public/.htaccess` |
 
 Dates are repeated in several places (`EVENT`, `COUPLE`, `OCCASIONS`, both card lists, `index.html`, `og.png`). Change them together.
 
 ## Decisions already made (do not undo without being asked)
 
-- Names are Harsh first everywhere except the two bride pages.
+- Names are Harsh first on the family and groom links. The common link and the two bride pages use Aditi first.
 - Family cards follow the printed invitation card:
   - Engagement & Shubh Tilak, 29 Jan: Hotel Bobina, Nepal Road, Jatashankar, Gorakhpur
   - Shubh Haldi, 31 Jan: "At our residence" plus the home address. The owner kept this wording over "Own residence".
   - Shubh Vivah & Preetibhoj, 2 Feb: Shipra Lawn, Nepal Road, Gorakhpur (from the Baraat note, never "residence")
-  - Milan & Vidai, 3 Feb: date only. No venue is known, so do not invent one.
+  - Milan & Vidai was removed from both family and groom links at the owner's request.
   - Do not add times or descriptions that are not on the card. The only time is the Baraat at 6 PM in the note.
 - The site text is in English.
 - Phone numbers appear in both the "Contact" card and the footer, with no underline, and a number never breaks across lines.
@@ -125,7 +126,7 @@ WhatsApp keeps its own copy of a link preview for links already sent.
 
 ## Open points
 
-- `index.html` is static, so every link (including bride pages) has the tab title and preview "Harsh & Aditi".
+- The browser tab title follows the active link's name order. WhatsApp previews remain the static "Aditi & Harsh" because crawlers use `index.html` and do not run the app.
 - The calendar pause has been tested only in a desktop test browser, not on a real phone (iPhone swipe momentum in particular).
 - `README.md` is the unchanged Vite template. `DETAILS-CHAHIYE.md` is outdated (old sample venue, dates, photo count and line numbers). Trust the code and this file.
 - Unused leftovers: `VENUE_HOW` in `invite.js`; `music1.mp3`, `table-red.jpg`, `fabric-pearls.jpg`, `fabric-sequins.jpg` in media. Ask before deleting.
